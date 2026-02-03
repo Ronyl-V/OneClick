@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Client {
+  id        String    @id @default(uuid())
+  name      String
+  email     String    @unique
+  password  String
+  createdAt DateTime  @default(now())
+  bookings  Booking[]
+  messages  Message[]
+}
+
+model Worker {
+  id            String    @id @default(uuid())
+  name          String
+  email         String    @unique
+  password      String
+  profession    String
+  createdAt     DateTime  @default(now())
+  description   String
+  hasNewBooking Boolean   @default(false)
+  imageUrl      String?
+  location      String
+  bookings      Booking[]
+  messages      Message[]
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  content   String
+  clientId  String
+  workerId  String
+  createdAt DateTime @default(now())
+  client    Client   @relation(fields: [clientId], references: [id])
+  worker    Worker   @relation(fields: [workerId], references: [id])
+}
+
+model Booking {
+  id        String   @id @default(uuid())
+  clientId  String
+  workerId  String
+  createdAt DateTime @default(now())
+  client    Client   @relation(fields: [clientId], references: [id])
+  worker    Worker   @relation(fields: [workerId], references: [id])
+}
